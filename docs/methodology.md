@@ -53,8 +53,69 @@ Una historia pasa a `DONE` solo si:
 ## 6. Estrategia Git (en `backend-app`, `frontend-app` y repo principal)
 * **Rama estable:** `main` (siempre compilable; cambios ingresan por Pull Request).
 * **Ramas de trabajo:** `feature/US-<num>-<slug>`, `fix/US-<num>-<slug>`, `chore/US-<num>-<slug>`.
-* **Commits:** formato `tipo(alcance): descripción [US-XX]`. Cada integrante commitea desde su propia cuenta GitHub para registrar aportes individuales.
-* **Revisión:** mínimo 1 aprobación de otro integrante antes de mergear a `main`.
+* **Commits:** ver convención vigente detallada abajo. Cada integrante commitea desde su propia cuenta GitHub para registrar aportes individuales.
+* **Pull Requests y revisión:** una Pull Request acotada por User Story, con mínimo 1 aprobación de otro integrante antes de integrar en `main` mediante **Squash and merge** (ver reglas abajo).
+
+### Integración y Pull Requests (`Squash and merge`)
+
+*Vigente a partir de `US-11` en los tres repositorios (`DSW-2024_COM305_SCARPECCI-VUELTA-AQUILANTE`, `backend-app` y `frontend-app`).*
+
+* **Motivo:** evitar líneas duplicadas en `main` (cuando un merge commit repite el mensaje del commit de implementación) y conservar siempre el número de PR en el historial.
+* **Estrategia de merge:** utilizar únicamente **`Squash and merge`** al integrar una Pull Request en `main`.
+* **Mensaje del squash:** el título de la PR debe seguir la convención de commits vigente (`US-XX | tipo(alcance): descripción en español`); GitHub agregará automáticamente ` (#N)` al final del commit en `main`.
+* **Trazabilidad 1 a 1:** `1 US = 1 rama = 1 PR = 1 commit en main`.
+* **Limpieza post-merge:** una vez mergeada la PR, borrar la rama remota y la rama local, y no reutilizarla. Para sincronizar `main` local:
+  ```bash
+  git checkout main && git pull origin main && git branch -D <rama>
+  ```
+  *(Con squash, `git branch -d` puede rechazar el borrado porque los commits originales de la rama no aparecen en `main`; usar `-D` únicamente después de confirmar que la PR fue mergeada).*
+* **Historial previo:** el historial anterior a esta decisión (`US-02` a `US-10`) queda tal como está; no se reescribe `main` (sin `rebase` ni `force push`).
+
+### Convención de commits
+
+*Convención interna del equipo para mejorar la trazabilidad entre commit, User Story, rama y Pull Request, sin alterar los requisitos de Git, PR/MR, aportes individuales y gestión ágil exigidos por la cátedra.*
+
+Todos los commits futuros asociados a una User Story deben utilizar:
+
+`US-XX | tipo(alcance): descripción en español`
+
+Donde:
+
+- `US-XX` identifica la User Story vinculada.
+- `tipo` indica la naturaleza técnica del cambio (en inglés, sin traducir).
+- `alcance` identifica el repositorio, módulo o área afectada (`backend`, `frontend`, `docs`, `auth`, `api`, `proyecto`, u otro módulo concreto) cuando corresponda.
+- `descripción` resume la modificación en español, en minúsculas, en infinitivo, de forma breve, concreta y sin punto final.
+
+Tipos admitidos:
+
+- `feat`: nueva funcionalidad.
+- `fix`: corrección de un defecto.
+- `chore`: mantenimiento o tarea técnica sin nueva funcionalidad.
+- `docs`: cambios exclusivamente documentales.
+- `refactor`: reorganización sin cambiar el comportamiento esperado.
+- `test`: incorporación o modificación de pruebas.
+- `build`: cambios en compilación o dependencias.
+- `ci`: cambios en integración continua.
+- `perf`: mejoras de rendimiento.
+- `style`: formato sin cambio funcional.
+
+Ejemplos válidos:
+
+- `US-03 | chore(backend): limpiar código legado y corregir scripts`
+- `US-04 | feat(backend): habilitar CORS, health check y manejo de rutas inexistentes`
+- `US-05 | fix(backend): corregir endpoints y proteger datos de usuarios`
+- `US-06 | fix(frontend): reparar formulario de categorías y payloads de edición`
+- `US-07 | refactor(frontend): centralizar ambientes y migrar a componentes standalone`
+- `US-08 | docs(proyecto): documentar instalación y ejecución`
+- `US-23 | feat(auth): implementar registro e inicio de sesión con JWT`
+- `US-28 | test(backend): agregar pruebas automatizadas y de integración`
+
+Reglas especiales:
+
+- Si el cambio no corresponde a una User Story, usar otro identificador real del tablero (por ejemplo, `BUG-XX | fix(backend): descripción` o `DOC-XX | docs(proyecto): descripción`). No inventar identificadores ni usar `US-XX` cuando el commit no corresponde a una User Story real.
+- No traducir los tipos técnicos (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `build`, `ci`, `perf`, `style`); escribir en español la descripción posterior a los dos puntos.
+- Esta convención reemplaza, únicamente para commits futuros, al formato anterior: `tipo(alcance): descripción [US-XX]`.
+- No se modifica ni reescribe el historial existente (no hacer rebase, reset, amend ni force push sobre commits históricos como `US-02`, ni renombrar ramas ya existentes).
 
 ---
 
